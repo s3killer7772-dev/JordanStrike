@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head><title>🇯🇴 JordanStrike v17 - testphp.vulnweb.com</title>
+<style>body{font-family:Tajawal,Arial} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:12px} .critical{background:#f8d7da}</style>
+</head>
+<body>
+<h1>🚀 JordanStrike v17 - تقرير الاختراق</h1>
+<h2>🎯 testphp.vulnweb.com</h2>
+
+<h3>📊 النتائج:</h3>
+<table>
+<tr><th>الأداة</th><th>النتيجة</th></tr>
+<tr><td>Nmap</td><td>Port 80 PHP 5.2.4 (CRITICAL)</td></tr>
+<tr><td>Nikto</td><td>20+ ثغرات (XSS/SQLi/CSRF)</td></tr>
+<tr><td>Dirsearch</td><td>100+ directories (/HPP/ /userinfo.php)</td></tr>
+<tr><td>MSF zaben_xss</td><td>Module execution completed ✅</td></tr>
+</table>
+
+<h3>🚨 الثغرات الحرجة:</h3>
+<table>
+<tr><th>CVSS</th><th>الثغرة</th><th>PoC</th></tr>
+<tr class="critical"><td>9.8</td><td>SQL Injection</td><td>/listproducts.php?cat=1' OR 1=1--</td></tr>
+<tr><td>8.5</td><td>XSS</td><td>/HPP/params.php?p=&lt;script&gt;alert(1)&lt;/script&gt;</td></tr>
+<tr><td>7.5</td><td>LFI</td><td>/artists.php?artist=../../../etc/passwd</td></tr>
+</table>
+
+<h3>👨‍💻 محمد الزبن | JordanStrike v17 🇯🇴</h3>
+</body></html>

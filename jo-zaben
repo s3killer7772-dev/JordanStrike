@@ -1,0 +1,71 @@
+#!/bin/bash
+cd /root/MohammedAlZaben-JordanStrike
+
+YELLOW='\033[1;33m'
+GREEN='\033[1;32m'
+RED='\033[1;31m'
+NC='\033[0m'
+
+case ${1} in
+  "status")
+    echo -e "${GREEN}✅ محمد الزبن JordanStrike v17${NC}"
+    echo -e "${GREEN}📦 Modules: $(ls modules/auxiliary/scanner/http/zaben_*.rb 2>/dev/null | wc -l)${NC}"
+    echo -e "${GREEN}📁 Dashboard: http://localhost:8080${NC}"
+    ;;
+    
+  "scan")
+    TARGET=${2:-scanme.nmap.org}
+    timeout 30s nmap -F -T4 ${TARGET} | tee zaben-${TARGET//./_}.txt
+    echo -e "${GREEN}✅ Nmap: zaben-${TARGET//./_}.txt${NC}"
+    ;;
+    
+  "nikto")
+    TARGET=${2:-testphp.vulnweb.com}
+    nikto -h http://${TARGET} -Tuning x | tee zaben-${TARGET//./_}-nikto.txt
+    echo -e "${GREEN}✅ Nikto: zaben-${TARGET//./_}-nikto.txt${NC}"
+    ;;
+    
+  "dirsearch")
+    TARGET=${2:-testphp.vulnweb.com}
+    dirsearch -u http://${TARGET} -w /usr/share/dirsearch/wordlist/common.txt -t 50 | tee zaben-${TARGET//./_}-dirs.txt
+    echo -e "${GREEN}✅ Dirsearch: zaben-${TARGET//./_}-dirs.txt${NC}"
+    ;;
+    
+  "msf-test")
+    TARGET=${2:-localhost}
+    msfconsole -q -x "
+loadpath /root/MohammedAlZaben-JordanStrike/modules;
+search zaben;
+use auxiliary/scanner/http/zaben_xss;
+set RHOSTS ${TARGET};
+set RPORT 80;
+run;
+exit" 2>/dev/null | tee zaben-${TARGET//./_}-msf.txt
+    echo -e "${GREEN}✅ MSF: zaben-${TARGET//./_}-msf.txt${NC}"
+    ;;
+    
+  "full-attack")
+    TARGET=${2:-testphp.vulnweb.com}
+    echo -e "${YELLOW}🚀 JordanStrike Full Attack: ${TARGET}${NC}"
+    jo-zaben scan $TARGET
+    jo-zaben nikto $TARGET
+    jo-zaben dirsearch $TARGET
+    jo-zaben msf-test $TARGET
+    cat zaben-${TARGET//./_}-*.txt > zaben-${TARGET//./_}-FULL-REPORT.txt
+    echo -e "${GREEN}✅ Full Report: zaben-${TARGET//./_}-FULL-REPORT.txt${NC}"
+    ;;
+    
+  "dashboard")
+    python3 web_console_fixed.py
+    ;;
+    
+  *)
+    echo -e "${GREEN}🇯🇴 محمد الزبن JordanStrike v17${NC}"
+    echo -e "${YELLOW}jo-zaben scan [target]        → Nmap${NC}"
+    echo -e "${YELLOW}jo-zaben nikto [target]       → Nikto${NC}"
+    echo -e "${YELLOW}jo-zaben dirsearch [target]   → Dirsearch${NC}"
+    echo -e "${YELLOW}jo-zaben msf-test [target]    → MSF zaben_xss${NC}"
+    echo -e "${YELLOW}jo-zaben full-attack [target] → كل شيء${NC}"
+    echo -e "${YELLOW}jo-zaben dashboard           → localhost:8080${NC}"
+    ;;
+esac
